@@ -1,0 +1,103 @@
+@baseUrl = http://localhost:3001
+
+### 1. Database health 
+GET {{baseUrl}}/health/database
+
+### 2. GET all 
+GET {{baseUrl}}/movies
+
+### 3. GET existing
+GET {{baseUrl}}/movies/1
+
+### 4. GET missing 400
+GET {{baseUrl}}/movies/9999
+
+### 5. POST valid 201
+POST {{baseUrl}}/movies
+Content-Type: application/json
+
+{
+  "title": "Interstellar",
+  "director": "Christopher Nolan",
+  "year": 2014
+}
+
+### 6. POST invalid 400
+POST {{baseUrl}}/movies
+Content-Type: application/json
+
+{
+  "title": "Missing Director and Year"
+}
+
+### 7. PUT complete 
+PUT {{baseUrl}}/movies/1
+Content-Type: application/json
+
+{
+  "title": "Inception (Replaced)",
+  "director": "Christopher Nolan",
+  "year": 2010
+}
+
+### 8. PUT incomplete 400
+PUT {{baseUrl}}/movies/1
+Content-Type: application/json
+
+{
+  "title": "Only Title"
+}
+
+### 9. PATCH one field 
+PATCH {{baseUrl}}/movies/2
+Content-Type: application/json
+
+{
+  "year": 1999
+}
+
+### 10. PATCH empty 400
+PATCH {{baseUrl}}/movies/2
+Content-Type: application/json
+
+{}
+
+### 11. DELETE twice - First time 204
+DELETE {{baseUrl}}/movies/3
+
+### 12. DELETE twice - Second time 404
+DELETE {{baseUrl}}/movies/3
+
+### 13. Filter and sort 
+GET {{baseUrl}}/movies?director=Christopher Nolan&sortBy=year
+
+### 14. unknown field 400
+POST http://localhost:3001/movies
+Content-Type: application/json
+
+{
+  "title": "Interstellar",
+  "director": "Christopher Nolan",
+  "year": 2014,
+  "rating": 5
+}
+
+### 15. PATCH empty 400
+PATCH http://localhost:3001/movies/1
+Content-Type: application/json
+
+{}
+
+### 16.  title with spaces 
+POST http://localhost:3001/movies
+Content-Type: application/json
+
+{
+  "title": "   Inception with spaces   ",
+  "director": "   Christopher Nolan   ",
+  "year": 2010
+}
+
+### 17. check created movie if it is trimmed
+
+GET http://localhost:3001/movies/5
