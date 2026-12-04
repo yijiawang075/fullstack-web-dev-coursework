@@ -1,0 +1,186 @@
+@baseUrl = http://localhost:3001
+
+### 1. Database health 
+GET {{baseUrl}}/health/database
+
+### 2. GET all 
+GET {{baseUrl}}/movies
+
+### 3. GET existing
+GET {{baseUrl}}/movies/1
+
+### 4. GET missing 400
+GET {{baseUrl}}/movies/9999
+
+### 5. POST valid 201
+POST {{baseUrl}}/movies
+Content-Type: application/json
+
+{
+  "title": "Interstellar",
+  "director": "Christopher Nolan",
+  "year": 2014
+}
+
+### 6. POST invalid 400
+POST {{baseUrl}}/movies
+Content-Type: application/json
+
+{
+  "title": "Missing Director and Year"
+}
+
+### 7. PUT complete 
+PUT {{baseUrl}}/movies/1
+Content-Type: application/json
+
+{
+  "title": "Inception (Replaced)",
+  "director": "Christopher Nolan",
+  "year": 2010
+}
+
+### 8. PUT incomplete 400
+PUT {{baseUrl}}/movies/1
+Content-Type: application/json
+
+{
+  "title": "Only Title"
+}
+
+### 9. PATCH one field 
+PATCH {{baseUrl}}/movies/2
+Content-Type: application/json
+
+{
+  "year": 1999
+}
+
+### 10. PATCH empty 400
+PATCH {{baseUrl}}/movies/2
+Content-Type: application/json
+
+{}
+
+### 11. DELETE twice - First time 204
+DELETE {{baseUrl}}/movies/1
+
+### 12. DELETE twice - Second time 404
+DELETE {{baseUrl}}/movies/3
+
+### 13. Filter and sort 
+GET {{baseUrl}}/movies?director=Christopher Nolan&sortBy=year
+
+### 14. unknown field 400
+POST http://localhost:3001/movies
+Content-Type: application/json
+
+{
+  "title": "Interstellar",
+  "director": "Christopher Nolan",
+  "year": 2014,
+  "rating": 5
+}
+
+### 15. PATCH empty 400
+PATCH http://localhost:3001/movies/1
+Content-Type: application/json
+
+{}
+
+### 16.  title with spaces 
+POST http://localhost:3001/movies
+Content-Type: application/json
+
+{
+  "title": "   Inception with spaces   ",
+  "director": "   Christopher Nolan   ",
+  "year": 2010
+}
+
+### 17. check created movie if it is trimmed
+
+GET http://localhost:3001/movies/9
+
+
+### 1. Register success 201 Created
+POST http://localhost:3001/auth/register
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "password123"
+}
+
+### 2. Register failure (duplicate email) 409 Conflict
+POST http://localhost:3001/auth/register
+Content-Type: application/json
+
+{
+  "email": "newuser@example.com",
+  "password": "password123"
+}
+
+### 3. Login success 200 OK with JWT token in response body
+POST http://localhost:3001/auth/login
+Content-Type: application/json
+
+{
+  "email": "newuser@example.com",
+  "password": "password123"
+}
+
+### 4. Login failure (unknown user) 401 Unauthorized
+POST http://localhost:3001/auth/login
+Content-Type: application/json
+
+{
+  "email": "doesnotexist@example.com",
+  "password": "password123"
+}
+
+### 5. Login failure (wrong password) 401 Unauthorized
+POST http://localhost:3001/auth/login
+Content-Type: application/json
+
+{
+  "email": "newuser@example.com",
+  "password": "wrongpassword"
+}
+
+### Protected POST (with token)
+POST http://localhost:3001/movies
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiZW1haWwiOiJuZXd1c2VyQGV4YW1wbGUuY29tIiwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTY0MTE0MzIsImV4cCI6MTc5NjQxNTAzMn0.d7GxwQh2x9oTEpTprbutuDJoy-nGMHiG88eiTQ8fKv4
+
+{
+  "title": "Protected Movie",
+  "director": "John Doe",
+  "year": 2023
+}
+
+### register admin user
+POST http://localhost:3001/auth/register
+Content-Type: application/json
+
+{
+  "email": "admin@test.com",
+  "password": "admin123"
+}
+
+### @name loginAdmin
+POST http://localhost:3001/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@test.com",
+  "password": "admin123"
+}
+
+### Admin DELETE (with token) 204 No Content
+DELETE http://localhost:3001/movies/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MywiZW1haWwiOiJhZG1pbkB0ZXN0LmNvbSIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc5NjQxMjYzNSwiZXhwIjoxNzk2NDE2MjM1fQ.a3KFztB-g0QILnO6O5PCwIyo9IOdZET7fq8xyK0AwTM
+
+### User DELETE (with token) 403 Forbidden
+DELETE http://localhost:3001/movies/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwiZW1haWwiOiJuZXd1c2VyQGV4YW1wbGUuY29tIiwicm9sZSI6InVzZXIiLCJpYXQiOjE3OTY0MTI3MDMsImV4cCI6MTc5NjQxNjMwM30._INsjYXezml0IhodDhk5rh7Tg0HQ8-Opu1gfta2ke6A
